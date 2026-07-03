@@ -16,7 +16,7 @@ public class Gala.DesktopIntegration : GLib.Object {
         GLib.HashTable<unowned string, Variant> properties;
     }
 
-    public uint version { get; default = 2; }
+    public uint version { get; default = 3; }
     public signal void running_applications_changed ();
     public signal void windows_changed ();
     public signal void active_workspace_changed ();
@@ -37,6 +37,7 @@ public class Gala.DesktopIntegration : GLib.Object {
         unowned var display = wm.get_display ();
         unowned var workspace_manager = display.get_workspace_manager ();
 
+        display.notify["focus-window"].connect (() => windows_changed ());
         workspace_manager.active_workspace_changed.connect (() => active_workspace_changed ());
         workspace_manager.workspaces_reordered.connect (() => windows_changed ());
         workspace_manager.workspace_added.connect (() => windows_changed ());
@@ -53,6 +54,14 @@ public class Gala.DesktopIntegration : GLib.Object {
                 time_appeared_on_workspace[_window] = GLib.get_monotonic_time ();
                 windows_changed ();
             });
+
+            window.notify["minimized"].connect (() => windows_changed ());
+            window.notify["title"].connect (() => windows_changed ());
+            window.notify["fullscreen"].connect (() => windows_changed ());
+            window.notify["maximized-horizontally"].connect (() => windows_changed ());
+            window.notify["maximized-vertically"].connect (() => windows_changed ());
+            window.notify["demands-attention"].connect (() => windows_changed ());
+            window.notify["urgent"].connect (() => windows_changed ());
 
             window.unmanaging.connect ((_window) => {
                 time_appeared_on_workspace.remove (_window);
@@ -182,6 +191,17 @@ public class Gala.DesktopIntegration : GLib.Object {
             }
 
             window.get_workspace ().activate_with_focus (window, wm.get_display ().get_current_time ());
+        }
+    }
+
+    public void minimize_window (uint64 uid) throws GLib.DBusError, GLib.IOError {
+        var window = find_window_by_uid (uid);
+        if (!window.can_minimize ()) {
+            throw new IOError.NOT_SUPPORTED ("Window cannot be minimized");
+        }
+
+        if (!window.is_hidden ()) {
+            window.minimize ();
         }
     }
 
