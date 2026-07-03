@@ -16,7 +16,7 @@ public class Gala.DesktopIntegration : GLib.Object {
         GLib.HashTable<unowned string, Variant> properties;
     }
 
-    public uint version { get; default = 1; }
+    public uint version { get; default = 2; }
     public signal void running_applications_changed ();
     public signal void windows_changed ();
     public signal void active_workspace_changed ();
@@ -104,13 +104,33 @@ public class Gala.DesktopIntegration : GLib.Object {
                 unowned var wm_class = window.get_wm_class ();
                 unowned var sandboxed_app_id = window.get_sandboxed_app_id ();
 
+                var is_hidden = window.is_hidden ();
+#if HAS_MUTTER49
+                var is_maximized = window.is_maximized ();
+#else
+                var is_maximized = window.get_maximized () == BOTH;
+#endif
+
                 properties.insert ("app-id", new GLib.Variant.string (app.id));
                 properties.insert ("client-type", new GLib.Variant.uint32 (window.get_client_type ()));
-                properties.insert ("is-hidden", new GLib.Variant.boolean (window.is_hidden ()));
+                properties.insert ("is-hidden", new GLib.Variant.boolean (is_hidden));
+                properties.insert ("is-visible", new GLib.Variant.boolean (!is_hidden));
                 properties.insert ("has-focus", new GLib.Variant.boolean (window.has_focus ()));
                 properties.insert ("workspace-index", new GLib.Variant.int32 (window.get_workspace ().index ()));
+                properties.insert ("monitor-index", new GLib.Variant.int32 (window.get_monitor ()));
+                properties.insert ("x", new GLib.Variant.int32 (frame_rect.x));
+                properties.insert ("y", new GLib.Variant.int32 (frame_rect.y));
                 properties.insert ("width", new GLib.Variant.uint32 (frame_rect.width));
                 properties.insert ("height", new GLib.Variant.uint32 (frame_rect.height));
+                properties.insert ("can-minimize", new GLib.Variant.boolean (window.can_minimize ()));
+                properties.insert ("can-maximize", new GLib.Variant.boolean (window.can_maximize ()));
+                properties.insert ("allows-move", new GLib.Variant.boolean (window.allows_move ()));
+                properties.insert ("is-maximized", new GLib.Variant.boolean (is_maximized));
+                properties.insert ("is-fullscreen", new GLib.Variant.boolean (window.is_fullscreen ()));
+                properties.insert ("is-on-all-workspaces", new GLib.Variant.boolean (window.is_on_all_workspaces ()));
+                properties.insert ("is-above", new GLib.Variant.boolean (window.is_above ()));
+                properties.insert ("skip-taskbar", new GLib.Variant.boolean (window.is_skip_taskbar ()));
+                properties.insert ("demands-attention", new GLib.Variant.boolean (window.demands_attention || window.urgent));
 
                 // These properties may not be available for all windows:
                 if (title != null) {
@@ -157,6 +177,10 @@ public class Gala.DesktopIntegration : GLib.Object {
         if (window.has_focus ()) {
             notify_already_focused (window);
         } else {
+            if (window.is_hidden ()) {
+                window.unminimize ();
+            }
+
             window.get_workspace ().activate_with_focus (window, wm.get_display ().get_current_time ());
         }
     }
