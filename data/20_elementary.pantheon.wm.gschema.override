@@ -5,4 +5,4 @@ edge-tiling = true
 experimental-features = ['scale-monitor-framebuffer']
 
 [org.gnome.desktop.wm.preferences:Pantheon]
-button-layout='close:maximize'
+button-layout='close:minimize,maximize'
