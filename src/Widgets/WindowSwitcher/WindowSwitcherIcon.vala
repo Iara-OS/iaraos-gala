@@ -8,6 +8,7 @@ public class Gala.WindowSwitcherIcon : Clutter.Actor {
     private const int WRAPPER_BORDER_RADIUS = 3;
 
     public Meta.Window window { get; construct; }
+    public string switcher_label { get; construct; }
     public float monitor_scale { get; construct set; }
     public bool selected {
         set {
@@ -22,8 +23,12 @@ public class Gala.WindowSwitcherIcon : Clutter.Actor {
         }
     }
 
-    public WindowSwitcherIcon (Meta.Window window, float monitor_scale) {
-        Object (window: window, monitor_scale: monitor_scale);
+    public WindowSwitcherIcon (Meta.Window window, float monitor_scale, string switcher_label) {
+        Object (
+            window: window,
+            monitor_scale: monitor_scale,
+            switcher_label: switcher_label
+        );
     }
 
     construct {
@@ -36,7 +41,7 @@ public class Gala.WindowSwitcherIcon : Clutter.Actor {
         bind_property ("monitor-scale", rounded_corners_effect, "monitor-scale");
         add_effect (rounded_corners_effect);
 
-        get_accessible ().accessible_name = window.title;
+        get_accessible ().accessible_name = switcher_label;
         get_accessible ().accessible_role = LIST_ITEM;
         get_accessible ().notify_state_change (Atk.StateType.FOCUSABLE, true);
 

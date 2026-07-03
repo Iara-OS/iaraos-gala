@@ -34,7 +34,7 @@ public class Gala.WindowSwitcher : AbstractSwitcher, GestureTarget, RootTarget {
             }
 
             var current_window = _current_icon != null ? _current_icon.window : null;
-            caption_text = current_window != null ? current_window.title : "n/a";
+            caption_text = _current_icon != null ? _current_icon.switcher_label : "n/a";
         }
     }
 
@@ -173,7 +173,7 @@ public class Gala.WindowSwitcher : AbstractSwitcher, GestureTarget, RootTarget {
 
         unowned var current_window = display.get_tab_current (Meta.TabList.NORMAL, workspace);
         foreach (unowned var window in windows) {
-            var icon = new WindowSwitcherIcon (window, monitor_scale);
+            var icon = new WindowSwitcherIcon (window, monitor_scale, get_switcher_label (window));
             bind_property ("monitor-scale", icon, "monitor-scale");
             add_icon (icon);
 
@@ -205,7 +205,7 @@ public class Gala.WindowSwitcher : AbstractSwitcher, GestureTarget, RootTarget {
         var app = window_tracker.get_app_for_window (current_window);
         foreach (unowned var window in windows) {
             if (window_tracker.get_app_for_window (window) == app) {
-                var icon = new WindowSwitcherIcon (window, monitor_scale);
+                var icon = new WindowSwitcherIcon (window, monitor_scale, get_switcher_label (window));
                 bind_property ("monitor-scale", icon, "monitor-scale");
                 add_icon (icon);
 
@@ -216,6 +216,22 @@ public class Gala.WindowSwitcher : AbstractSwitcher, GestureTarget, RootTarget {
         }
 
         return true;
+    }
+
+    private string get_switcher_label (Meta.Window window) {
+        unowned var window_tracker = ((WindowManagerGala) wm).window_tracker;
+        var app = window_tracker.get_app_for_window (window);
+        var window_title = window.title ?? "";
+
+        if (app.name == null || app.name == "" || app.name == window_title) {
+            return window_title;
+        }
+
+        if (window_title == "") {
+            return app.name;
+        }
+
+        return _("%s - %s").printf (app.name, window_title);
     }
 
     private void add_icon (WindowSwitcherIcon icon) {
