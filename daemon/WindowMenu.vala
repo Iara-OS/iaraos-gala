@@ -35,7 +35,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
     private ulong on_visible_workspace_sid = 0U;
 
     construct {
-        minimize_accellabel = new Granite.AccelLabel (_("Hide"));
+        minimize_accellabel = new Granite.AccelLabel (_("Minimize"));
 
         minimize = new Gtk.Button () {
             child = minimize_accellabel
@@ -91,7 +91,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
             perform_action (Gala.ActionType.TOGGLE_ALWAYS_ON_VISIBLE_WORKSPACE_CURRENT);
         });
 
-        move_left_accellabel = new Granite.AccelLabel (_("Move to Workspace Left"));
+        move_left_accellabel = new Granite.AccelLabel (_("Move to Left Workspace"));
 
         move_left = new Gtk.Button () {
             child = move_left_accellabel
@@ -101,7 +101,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
             perform_action (Gala.ActionType.MOVE_CURRENT_WORKSPACE_LEFT);
         });
 
-        move_right_accellabel = new Granite.AccelLabel (_("Move to Workspace Right"));
+        move_right_accellabel = new Granite.AccelLabel (_("Move to Right Workspace"));
 
         move_right = new Gtk.Button () {
             child = move_right_accellabel

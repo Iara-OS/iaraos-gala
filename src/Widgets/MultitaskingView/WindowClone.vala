@@ -76,6 +76,8 @@ public class Gala.WindowClone : Widget, RootTarget {
 
     private GestureController gesture_controller;
 
+    private ulong minimized_changed_id = 0;
+
     public WindowClone (WindowManager wm, Meta.Window window, float monitor_scale, Mode mode) {
         Object (
             wm: wm,
@@ -99,7 +101,10 @@ public class Gala.WindowClone : Widget, RootTarget {
         window.notify["fullscreen"].connect (check_shadow_requirements);
         window.notify["maximized-horizontally"].connect (check_shadow_requirements);
         window.notify["maximized-vertically"].connect (check_shadow_requirements);
-        window.notify["minimized"].connect (update_targets);
+        minimized_changed_id = window.notify["minimized"].connect (() => {
+            update_targets ();
+            update_window_title ();
+        });
         window.position_changed.connect (update_targets);
         window.size_changed.connect (() => request_reposition ());
 
@@ -161,8 +166,8 @@ public class Gala.WindowClone : Widget, RootTarget {
 
         InternalUtils.wait_for_window_actor (window, load_clone);
 
-        window.notify["title"].connect (() => window_title.set_text (window.get_title () ?? ""));
-        window_title.set_text (window.get_title () ?? "");
+        window.notify["title"].connect (update_window_title);
+        update_window_title ();
     }
 
     ~WindowClone () {
@@ -170,7 +175,7 @@ public class Gala.WindowClone : Widget, RootTarget {
         window.notify["fullscreen"].disconnect (check_shadow_requirements);
         window.notify["maximized-horizontally"].disconnect (check_shadow_requirements);
         window.notify["maximized-vertically"].disconnect (check_shadow_requirements);
-        window.notify["minimized"].disconnect (update_targets);
+        SignalHandler.disconnect (window, minimized_changed_id);
         window.position_changed.disconnect (update_targets);
 
         finish_drag ();
@@ -205,6 +210,15 @@ public class Gala.WindowClone : Widget, RootTarget {
         add_child (window_icon);
 
         set_child_below_sibling (window_icon, window_title);
+    }
+
+    private void update_window_title () {
+        var title = window.get_title () ?? "";
+        if (window.minimized) {
+            title = title == "" ? _("Minimized") : _("%s (Minimized)").printf (title);
+        }
+
+        window_title.set_text (title);
     }
 
     /**

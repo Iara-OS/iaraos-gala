@@ -223,15 +223,33 @@ public class Gala.WindowSwitcher : AbstractSwitcher, GestureTarget, RootTarget {
         var app = window_tracker.get_app_for_window (window);
         var window_title = window.title ?? "";
 
+        string label;
         if (app.name == null || app.name == "" || app.name == window_title) {
-            return window_title;
+            label = window_title;
+        } else if (window_title == "") {
+            label = app.name;
+        } else {
+            label = _("%s - %s").printf (app.name, window_title);
         }
 
-        if (window_title == "") {
-            return app.name;
+        if (window.minimized) {
+            label = append_switcher_context (label, _("Minimized"));
         }
 
-        return _("%s - %s").printf (app.name, window_title);
+        unowned var window_workspace = window.get_workspace ();
+        if (window_workspace != null && window_workspace != wm.get_display ().get_workspace_manager ().get_active_workspace ()) {
+            label = append_switcher_context (label, _("Workspace %d").printf (window_workspace.index () + 1));
+        }
+
+        return label;
+    }
+
+    private string append_switcher_context (string label, string context) {
+        if (label == "") {
+            return context;
+        }
+
+        return _("%s - %s").printf (label, context);
     }
 
     private void add_icon (WindowSwitcherIcon icon) {
