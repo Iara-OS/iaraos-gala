@@ -35,7 +35,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
     private ulong on_visible_workspace_sid = 0U;
 
     construct {
-        minimize_accellabel = new Granite.AccelLabel (_("Minimize"));
+        minimize_accellabel = new Granite.AccelLabel (_("Minimize Window"));
 
         minimize = new Gtk.Button () {
             child = minimize_accellabel
@@ -51,7 +51,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
             perform_action (Gala.ActionType.MAXIMIZE_CURRENT);
         });
 
-        move_accellabel = new Granite.AccelLabel (_("Move"));
+        move_accellabel = new Granite.AccelLabel (_("Move Window"));
 
         move = new Gtk.Button () {
             child = move_accellabel
@@ -61,7 +61,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
             perform_action (Gala.ActionType.START_MOVE_CURRENT);
         });
 
-        resize_accellabel = new Granite.AccelLabel (_("Resize"));
+        resize_accellabel = new Granite.AccelLabel (_("Resize Window"));
 
         resize = new Gtk.Button () {
             child = resize_accellabel
@@ -81,7 +81,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
             perform_action (Gala.ActionType.TOGGLE_ALWAYS_ON_TOP_CURRENT);
         });
 
-        on_visible_workspace_accellabel = new Granite.AccelLabel (_("Always on Visible Workspace"));
+        on_visible_workspace_accellabel = new Granite.AccelLabel (_("Show on All Workspaces"));
 
         on_visible_workspace = new Gtk.CheckButton () {
             child = on_visible_workspace_accellabel
@@ -91,7 +91,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
             perform_action (Gala.ActionType.TOGGLE_ALWAYS_ON_VISIBLE_WORKSPACE_CURRENT);
         });
 
-        move_left_accellabel = new Granite.AccelLabel (_("Move to Left Workspace"));
+        move_left_accellabel = new Granite.AccelLabel (_("Move Window to Left Workspace"));
 
         move_left = new Gtk.Button () {
             child = move_left_accellabel
@@ -101,7 +101,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
             perform_action (Gala.ActionType.MOVE_CURRENT_WORKSPACE_LEFT);
         });
 
-        move_right_accellabel = new Granite.AccelLabel (_("Move to Right Workspace"));
+        move_right_accellabel = new Granite.AccelLabel (_("Move Window to Right Workspace"));
 
         move_right = new Gtk.Button () {
             child = move_right_accellabel
@@ -111,7 +111,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
             perform_action (Gala.ActionType.MOVE_CURRENT_WORKSPACE_RIGHT);
         });
 
-        screenshot_accellabel = new Granite.AccelLabel (_("Take Screenshot"));
+        screenshot_accellabel = new Granite.AccelLabel (_("Take Window Screenshot"));
 
         screenshot = new Gtk.Button () {
             child = screenshot_accellabel
@@ -121,7 +121,7 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
             perform_action (Gala.ActionType.SCREENSHOT_CURRENT);
         });
 
-        close_accellabel = new Granite.AccelLabel (_("Close"));
+        close_accellabel = new Granite.AccelLabel (_("Close Window"));
 
         close = new Gtk.Button () {
             child = close_accellabel
@@ -164,9 +164,9 @@ public class Gala.Daemon.WindowMenu : Gtk.Popover {
         if (maximize.visible) {
             unowned string maximize_label;
             if (Gala.WindowFlags.IS_MAXIMIZED in flags) {
-                maximize_label = (Gala.WindowFlags.IS_TILED in flags) ? _("Untile") : _("Unmaximize");
+                maximize_label = (Gala.WindowFlags.IS_TILED in flags) ? _("Untile Window") : _("Restore Window");
             } else {
-                maximize_label = _("Maximize");
+                maximize_label = _("Maximize Window");
             }
 
             maximize.get_child ().destroy ();
